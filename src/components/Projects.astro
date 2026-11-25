@@ -1,0 +1,79 @@
+---
+import { projects, education } from '../data/cv';
+
+const kindColor: Record<string, string> = {
+  Project: 'text-cyan border-cyan/30 bg-cyan/5',
+  Achievement: 'text-pink border-pink/30 bg-pink/5',
+  Community: 'text-violet border-violet/30 bg-violet/5',
+  Certification: 'text-neon border-neon/30 bg-neon/5',
+};
+---
+
+<section id="projects" class="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-28 sm:px-8">
+  <h2 data-reveal class="section-title"><span class="num">04.</span> projects_&amp;_wins</h2>
+
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-stagger="90">
+    {
+      projects.map((p) => {
+        const Tag = p.href ? 'a' : 'div';
+        return (
+          <Tag
+            data-reveal
+            data-tilt
+            href={p.href}
+            target={p.href ? '_blank' : undefined}
+            rel={p.href ? 'noopener' : undefined}
+            class="card group flex flex-col p-6"
+          >
+            <div class="mb-6 flex items-start justify-between">
+              <span class:list={['rounded-full border px-2.5 py-0.5 font-mono text-[11px]', kindColor[p.kind]]}>
+                {p.kind}
+              </span>
+              {p.href && (
+                <svg
+                  class="h-5 w-5 text-fog transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-neon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              )}
+            </div>
+            <h3 class="text-xl font-bold text-white transition-colors group-hover:text-neon">{p.title}</h3>
+            <p class="mt-2 flex-1 text-slate-400">{p.text}</p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              {p.tags.map((t) => (
+                <span class="font-mono text-xs text-fog">#{t}</span>
+              ))}
+            </div>
+          </Tag>
+        );
+      })
+    }
+  </div>
+
+  <h3 data-reveal class="mt-24 mb-8 font-mono text-lg text-white"><span class="text-neon">$</span> cat education.log</h3>
+  <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-stagger="120">
+    {
+      education.map((e) => (
+        <div data-reveal class="card p-6">
+          <p class="font-mono text-xs text-neon">{e.period}</p>
+          <h4 class="mt-2 text-xl font-bold text-white">{e.title}</h4>
+          <p class="text-gradient font-medium">{e.school}</p>
+          {e.points.length > 0 && (
+            <ul class="mt-4 space-y-1.5 text-sm text-slate-400">
+              {e.points.map((p) => (
+                <li class="flex gap-2.5">
+                  <span class="font-mono text-neon">▹</span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>

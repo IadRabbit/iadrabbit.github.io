@@ -1,0 +1,183 @@
+---
+import { profile } from '../data/cv';
+import Terminal from './Terminal.astro';
+
+const roles = ['DevSecOps Engineer', 'Tech Architect', 'Cloud Builder', 'CTF Player', 'Hackerspace Organizer'];
+---
+
+<section id="top" class="relative flex min-h-[100svh] items-center overflow-hidden pt-24 pb-16">
+  <!-- backgrounds -->
+  <div class="bg-grid absolute inset-0"></div>
+  <canvas id="net" class="absolute inset-0 h-full w-full opacity-70"></canvas>
+  <div class="animate-float absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full bg-neon/10 blur-[120px]"></div>
+  <div
+    class="animate-float absolute -right-40 bottom-0 h-[520px] w-[520px] rounded-full bg-violet/15 blur-[120px] [animation-delay:-3s]"
+  >
+  </div>
+
+  <div class="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_1fr]">
+    <div data-stagger="120">
+      <p data-reveal class="mb-5 inline-flex items-center gap-2 rounded-full border border-neon/30 bg-neon/5 px-4 py-1.5 font-mono text-xs text-neon">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-neon opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-neon"></span>
+        </span>
+        DevSecOps @ Sicuranext · {profile.location}
+      </p>
+
+      <h1 data-reveal class="font-dot text-6xl leading-[0.95] font-bold tracking-tight text-white uppercase sm:text-8xl lg:text-[7.5rem]">
+        <span class="glitch" data-text={profile.firstName}>{profile.firstName}</span><br />
+        <span class="text-gradient">{profile.lastName}</span>
+      </h1>
+
+      <p data-reveal class="mt-6 h-8 font-mono text-lg text-fog sm:text-xl">
+        <span class="text-neon">&gt;</span>{' '}
+        <span id="typed" data-roles={JSON.stringify(roles)}>{roles[0]}</span><span class="animate-blink text-neon">▍</span>
+      </p>
+
+
+      <div data-reveal class="mt-10 flex flex-wrap gap-4">
+        <a href="#contact" class="btn btn-primary">
+          Get in touch
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+        <a href={profile.cv} target="_blank" rel="noopener" class="btn btn-ghost">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"></path></svg>
+          Download CV
+        </a>
+      </div>
+
+      <div data-reveal class="mt-10 flex items-center gap-5 text-fog">
+        <a href={profile.github} target="_blank" rel="noopener" aria-label="GitHub" class="transition hover:-translate-y-1 hover:text-neon">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"></path></svg>
+        </a>
+        <a href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" class="transition hover:-translate-y-1 hover:text-neon">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"></path></svg>
+        </a>
+        <a href={`mailto:${profile.email}`} aria-label="Email" class="transition hover:-translate-y-1 hover:text-neon">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+        </a>
+        <span class="h-px w-16 bg-line"></span>
+      </div>
+    </div>
+
+    <!-- Interactive terminal -->
+    <div data-reveal="right">
+      <Terminal />
+    </div>
+  </div>
+
+  <a href="#about" aria-label="Scroll down" class="absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-fog uppercase sm:flex">
+    scroll
+    <span class="flex h-9 w-5 justify-center rounded-full border border-fog/50 pt-1.5">
+      <span class="animate-scroll-dot h-2 w-1 rounded-full bg-neon"></span>
+    </span>
+  </a>
+</section>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  /* ---------- rotating typed role ---------- */
+  const typed = document.getElementById('typed')!;
+  const roles: string[] = JSON.parse(typed.dataset.roles!);
+  (async () => {
+    if (reduce) return;
+    let i = 0;
+    while (true) {
+      const word = roles[i % roles.length];
+      for (let c = 0; c <= word.length; c++) {
+        typed.textContent = word.slice(0, c);
+        await sleep(55);
+      }
+      await sleep(1800);
+      for (let c = word.length; c >= 0; c--) {
+        typed.textContent = word.slice(0, c);
+        await sleep(28);
+      }
+      await sleep(250);
+      i++;
+    }
+  })();
+
+  /* ---------- network canvas ---------- */
+  const canvas = document.getElementById('net') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  let w = 0, h = 0, dpr = 1;
+  type Pt = { x: number; y: number; vx: number; vy: number };
+  let pts: Pt[] = [];
+  const mouse = { x: -9999, y: -9999 };
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(Math.floor((w * h) / 16000), 90);
+    pts = Array.from({ length: n }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+    }));
+  };
+  resize();
+  window.addEventListener('resize', resize);
+  canvas.parentElement!.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+  });
+  canvas.parentElement!.addEventListener('pointerleave', () => {
+    mouse.x = mouse.y = -9999;
+  });
+
+  let visible = true;
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+
+  const LINK = 130;
+  const draw = () => {
+    if (visible) {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of pts) {
+        if (!reduce) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          const dx = p.x - mouse.x, dy = p.y - mouse.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 140 && d > 0) {
+            p.x += (dx / d) * 1.2;
+            p.y += (dy / d) * 1.2;
+          }
+        }
+      }
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK) {
+            ctx.strokeStyle = `rgba(61,255,168,${(1 - d / LINK) * 0.18})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+        const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        ctx.fillStyle = md < 160 ? 'rgba(34,211,238,0.9)' : 'rgba(61,255,168,0.45)';
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, md < 160 ? 2.2 : 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  draw();
+</script>

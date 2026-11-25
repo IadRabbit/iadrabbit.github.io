@@ -1,0 +1,120 @@
+---
+import { profile } from '../data/cv';
+import { getWriteups } from '../data/notion';
+
+const hasWriteups = (await getWriteups()).length > 0;
+
+const links = [
+  { href: '#about', label: 'about' },
+  { href: '#experience', label: 'experience' },
+  { href: '#skills', label: 'skills' },
+  { href: '#projects', label: 'projects' },
+  ...(hasWriteups ? [{ href: '#writeups', label: 'writeups' }] : []),
+  { href: '#contact', label: 'contact' },
+];
+---
+
+<header id="nav" class="fixed inset-x-0 top-0 z-50 transition-all duration-500">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+    <a href="#top" class="group font-dot text-lg font-bold tracking-wide text-white">
+      <span class="text-neon">~/</span>{profile.handle}<span class="animate-blink text-neon">_</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 md:flex">
+      {
+        links.map((l, i) => (
+          <li>
+            <a
+              href={l.href}
+              data-nav={l.href.slice(1)}
+              class="nav-link relative rounded-lg px-3 py-2 font-mono text-xs text-fog transition-colors hover:text-white"
+            >
+              <span class="text-neon">0{i + 1}.</span>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="ml-3">
+        <a href={profile.cv} target="_blank" rel="noopener" class="btn btn-ghost !px-4 !py-2 text-xs">resume.pdf</a>
+      </li>
+    </ul>
+
+    <button
+      id="menu-btn"
+      class="relative z-50 flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
+      aria-label="Open menu"
+      aria-expanded="false"
+    >
+      <span class="h-0.5 w-6 bg-white transition-all duration-300"></span>
+      <span class="h-0.5 w-6 bg-neon transition-all duration-300"></span>
+      <span class="h-0.5 w-6 bg-white transition-all duration-300"></span>
+    </button>
+  </nav>
+
+  <div
+    id="mobile-menu"
+    class="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-ink/95 opacity-0 backdrop-blur-xl transition-opacity duration-300 md:hidden"
+  >
+    {
+      links.map((l, i) => (
+        <a href={l.href} class="mobile-link font-mono text-2xl text-white transition-colors hover:text-neon">
+          <span class="text-base text-neon">0{i + 1}.</span> {l.label}
+        </a>
+      ))
+    }
+    <a href={profile.cv} target="_blank" rel="noopener" class="btn btn-primary mt-4">resume.pdf</a>
+  </div>
+</header>
+
+<script>
+  const nav = document.getElementById('nav')!;
+  const btn = document.getElementById('menu-btn')!;
+  const menu = document.getElementById('mobile-menu')!;
+  const bars = btn.querySelectorAll('span');
+
+  const setOpen = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('opacity-0', !open);
+    menu.classList.toggle('pointer-events-none', !open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    bars[0].style.transform = open ? 'translateY(8px) rotate(45deg)' : '';
+    bars[1].style.opacity = open ? '0' : '';
+    bars[2].style.transform = open ? 'translateY(-8px) rotate(-45deg)' : '';
+  };
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+
+  // Glass background after scrolling + hide on scroll down
+  let lastY = 0;
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      nav.classList.toggle('bg-ink/70', y > 20);
+      nav.classList.toggle('backdrop-blur-xl', y > 20);
+      nav.classList.toggle('border-b', y > 20);
+      nav.classList.toggle('border-line/60', y > 20);
+      nav.style.transform = y > lastY && y > 300 && btn.getAttribute('aria-expanded') !== 'true' ? 'translateY(-100%)' : '';
+      lastY = y;
+    },
+    { passive: true },
+  );
+
+  // Active section highlight
+  const links = document.querySelectorAll<HTMLElement>('.nav-link');
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((l) => {
+          const active = l.dataset.nav === e.target.id;
+          l.classList.toggle('!text-white', active);
+          l.classList.toggle('bg-white/5', active);
+        });
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
+</script>

@@ -1,0 +1,158 @@
+---
+import { experience, toYear } from '../data/cv';
+
+// Jobs sorted newest first.
+const jobs = [...experience].sort(
+  (a, b) => toYear(b.start, 'start') - toYear(a.start, 'start') || toYear(b.end, 'end') - toYear(a.end, 'end'),
+);
+
+// Timeline axis: one column per calendar year, from the first start year to the current year.
+const nowYear = new Date().getFullYear();
+const minYear = Math.min(...jobs.map((j) => Number(j.start.slice(0, 4))));
+const years = Array.from({ length: nowYear - minYear + 1 }, (_, i) => minYear + i);
+const pos = (v: number) => ((v - minYear) / years.length) * 100;
+const left = (j: (typeof jobs)[number]) => pos(toYear(j.start, 'start'));
+const width = (j: (typeof jobs)[number]) => pos(toYear(j.end, 'end')) - left(j);
+
+
+const colors = [
+  'from-neon to-cyan',
+  'from-cyan to-violet',
+  'from-violet to-pink',
+  'from-pink to-violet',
+  'from-cyan to-neon',
+];
+---
+
+<section id="experience" class="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-28 sm:px-8">
+  <h2 data-reveal class="section-title"><span class="num">02.</span> experience</h2>
+
+  <!-- Gantt-style overview: shows roles held in parallel -->
+  <div data-reveal class="card mb-12 p-5 sm:p-7">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <p class="font-mono text-sm text-white"><span class="text-neon">$</span> git log --graph --all <span class="text-fog">--since={minYear}</span></p>
+    </div>
+
+    <div class="grid grid-cols-[minmax(0,7.5rem)_1fr] gap-x-4 sm:grid-cols-[11rem_1fr]">
+      <!-- year axis -->
+      <div></div>
+      <div class="relative mb-3 grid font-mono text-[10px] text-fog sm:text-xs" style={`grid-template-columns: repeat(${years.length}, 1fr)`}>
+        {years.map((y) => <span class="text-center">{y === nowYear ? `${y}` : `'${String(y).slice(2)}`}</span>)}
+      </div>
+
+      {
+        jobs.map((j, i) => (
+          <>
+            <a
+              href={`#job-${i}`}
+              data-job={i}
+              class="job-link flex items-center truncate py-2 pr-1 text-xs font-medium text-slate-300 transition-colors hover:text-neon sm:text-sm"
+            >
+              {j.company}
+            </a>
+            <div class="relative py-2">
+              <div class="absolute inset-0 grid" style={`grid-template-columns: repeat(${years.length}, 1fr)`}>
+                {years.map(() => (
+                  <span class="border-l border-dashed border-line/70 first:border-l-0" />
+                ))}
+              </div>
+              <a
+                href={`#job-${i}`}
+                data-job={i}
+                data-start={j.start}
+                data-current={j.current ? '' : undefined}
+                aria-label={`${j.company}: ${j.period}`}
+                class:list={[
+                  'gantt-bar job-link group relative block h-6 rounded-full bg-gradient-to-r shadow-[0_0_18px_-4px] shadow-neon/40 transition-[filter,box-shadow] hover:brightness-125',
+                  colors[i % colors.length],
+                ]}
+                style={`margin-left:${left(j)}%; width:${width(j)}%; --i:${i}`}
+              >
+                <span class="absolute inset-y-0 left-0 my-auto ml-[-5px] h-2.5 w-2.5 rounded-full border-2 border-ink bg-white" />
+                {j.current ? (
+                  <span class="absolute inset-y-0 right-0 my-auto mr-[-5px] h-2.5 w-2.5 rounded-full bg-neon">
+                    <span class="absolute inset-0 animate-ping rounded-full bg-neon" />
+                  </span>
+                ) : (
+                  <span class="absolute inset-y-0 right-0 my-auto mr-[-5px] h-2.5 w-2.5 rounded-full border-2 border-ink bg-white" />
+                )}
+                <span class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-md bg-ink px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-white opacity-0 ring-1 ring-line transition-opacity group-hover:opacity-100">
+                  {j.period}
+                </span>
+              </a>
+            </div>
+          </>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- detail cards -->
+  <ol class="grid gap-5 md:grid-cols-2" data-stagger="90">
+    {
+      jobs.map((job, i) => {
+        return (
+          <li id={`job-${i}`} data-reveal data-job={i} class="job-card card scroll-mt-28 p-6 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs text-neon">{job.period}</span>
+              <span class="flex gap-2">
+              {job.community && (
+                <span class="rounded-full bg-violet/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-violet uppercase">
+                  community
+                </span>
+              )}
+              {job.current && (
+                <span class="flex items-center gap-1.5 rounded-full bg-neon/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-neon uppercase">
+                  <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-neon" /> current
+                </span>
+              )}
+              </span>
+            </div>
+            <h3 class="mt-2 text-xl font-bold text-white">{job.company}</h3>
+            <p class="text-gradient font-medium">{job.role}</p>
+
+
+            <ul class="mt-4 space-y-2 text-[15px] text-slate-400">
+              {job.points.map((p) => (
+                <li class="flex gap-3">
+                  <span class="mt-[3px] font-mono text-xs text-neon">▹</span>
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-5 flex flex-wrap gap-2">
+              {job.tags.map((t) => (
+                <span class="chip">{t}</span>
+              ))}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>
+
+<script>
+  // Link hover between Gantt rows and detail cards
+  const cards = document.querySelectorAll<HTMLElement>('.job-card');
+  const links = document.querySelectorAll<HTMLElement>('.job-link');
+  const highlight = (id: string | null) => {
+    cards.forEach((c) => {
+      const on = c.dataset.job === id;
+      c.classList.toggle('!border-neon/60', on);
+      c.classList.toggle('shadow-[0_0_40px_-12px]', on);
+      c.classList.toggle('shadow-neon/50', on);
+    });
+    document.querySelectorAll<HTMLElement>('.gantt-bar').forEach((b) => {
+      b.style.opacity = id === null || b.dataset.job === id ? '' : '0.35';
+    });
+  };
+  links.forEach((l) => {
+    l.addEventListener('pointerenter', () => highlight(l.dataset.job!));
+    l.addEventListener('pointerleave', () => highlight(null));
+  });
+  cards.forEach((c) => {
+    c.addEventListener('pointerenter', () => highlight(c.dataset.job!));
+    c.addEventListener('pointerleave', () => highlight(null));
+  });
+</script>

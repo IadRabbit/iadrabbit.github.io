@@ -1,0 +1,157 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/cv';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${profile.handle} — ${profile.role}`,
+  description = `${profile.firstName} ${profile.lastName}: ${profile.role} based in ${profile.location}. Cloud, security & automation.`,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#05070d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      document.documentElement.classList.remove('no-js');
+    </script>
+  </head>
+  <body>
+    <!-- scroll progress -->
+    <div
+      id="progress"
+      class="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-gradient-to-r from-neon via-cyan to-violet"
+    >
+    </div>
+    <!-- cursor glow -->
+    <div
+      id="glow"
+      class="pointer-events-none fixed top-0 left-0 z-0 hidden h-[500px] w-[500px] rounded-full bg-neon/[0.06] blur-3xl md:block"
+    >
+    </div>
+    <div class="noise pointer-events-none fixed inset-0 z-[1] opacity-[0.035] mix-blend-overlay"></div>
+
+    <slot />
+
+    <script>
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll reveal with automatic stagger for siblings in a [data-stagger] group
+      document.querySelectorAll<HTMLElement>('[data-stagger]').forEach((group) => {
+        const step = Number(group.dataset.stagger) || 90;
+        group.querySelectorAll<HTMLElement>(':scope > [data-reveal]').forEach((el, i) => {
+          el.style.setProperty('--delay', `${i * step}ms`);
+        });
+      });
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              const el = e.target as HTMLElement;
+              el.classList.add('is-visible');
+              io.unobserve(el);
+              // once the entrance is done, switch tilt cards to a snappy transition
+              if (el.hasAttribute('data-tilt')) setTimeout(() => el.classList.add('tilt-ready'), 1400);
+            }
+          }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+      // Animated counters
+      const counterIo = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          counterIo.unobserve(el);
+          const target = Number(el.dataset.count);
+          if (reduce) {
+            el.textContent = String(target);
+            continue;
+          }
+          const start = performance.now();
+          const dur = 1400;
+          const tick = (now: number) => {
+            const p = Math.min((now - start) / dur, 1);
+            el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      });
+      document.querySelectorAll('[data-count]').forEach((el) => counterIo.observe(el));
+
+      // Spotlight on cards
+      document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+        card.addEventListener('pointermove', (ev) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${ev.clientX - r.left}px`);
+          card.style.setProperty('--my', `${ev.clientY - r.top}px`);
+        });
+      });
+
+      // 3D tilt
+      if (!reduce) {
+        document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+          el.addEventListener('pointermove', (ev) => {
+            const r = el.getBoundingClientRect();
+            const x = (ev.clientX - r.left) / r.width - 0.5;
+            const y = (ev.clientY - r.top) / r.height - 0.5;
+            el.style.transform = `perspective(900px) rotateX(${-y * 8}deg) rotateY(${x * 8}deg) translateY(-4px)`;
+          });
+          el.addEventListener('pointerleave', () => {
+            el.style.transform = '';
+          });
+        });
+      }
+
+      // Cursor glow + scroll progress
+      const glow = document.getElementById('glow')!;
+      const progress = document.getElementById('progress')!;
+      let gx = 0, gy = 0, tx = 0, ty = 0;
+      window.addEventListener('pointermove', (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+      });
+      const loop = () => {
+        gx += (tx - gx) * 0.12;
+        gy += (ty - gy) * 0.12;
+        glow.style.transform = `translate(${gx - 250}px, ${gy - 250}px)`;
+        requestAnimationFrame(loop);
+      };
+      if (!reduce) loop();
+
+      const onScroll = () => {
+        const h = document.documentElement;
+        const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+        progress.style.transform = `scaleX(${p})`;
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    </script>
+  </body>
+</html>

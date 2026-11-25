@@ -1,0 +1,60 @@
+---
+import { skillGroups, marquee } from '../data/cv';
+
+const icons: Record<string, string> = {
+  cloud: '<path d="M7 18a5 5 0 1 1 .9-9.92A6 6 0 0 1 19 10a4 4 0 0 1-1 7.87"/><path d="M7 18h11"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+  pipeline: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.3M18 8l-5 8.3"/>',
+};
+---
+
+<section id="skills" class="relative scroll-mt-20 overflow-x-clip py-28">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <h2 data-reveal class="section-title"><span class="num">03.</span> skills</h2>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger="110">
+      {
+        skillGroups.map((g) => (
+          <div data-reveal class="card group p-6" data-tilt>
+            <div class="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-neon/30 bg-neon/5 text-neon transition-all duration-500 group-hover:rotate-[8deg] group-hover:bg-neon group-hover:text-ink group-hover:shadow-[0_0_30px] group-hover:shadow-neon/50">
+              <svg
+                class="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                set:html={icons[g.icon]}
+              />
+            </div>
+            <h3 class="mb-4 text-lg font-bold text-white">{g.title}</h3>
+            <ul class="space-y-2.5">
+              {g.items.map((it) => (
+                <li class="flex items-center gap-2.5 text-sm text-slate-400 transition-colors group-hover:text-slate-300">
+                  <span class="h-1 w-1 rounded-full bg-cyan" />
+                  {it}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- infinite marquee -->
+  <div class="relative mt-20 -rotate-2 border-y border-line bg-ink-2/80 py-5 backdrop-blur [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]">
+    <div class="animate-marquee flex w-max gap-10 hover:[animation-play-state:paused]">
+      {
+        [...marquee, ...marquee].map((m, i) => (
+          <span class="flex items-center gap-10 font-mono text-lg whitespace-nowrap text-fog sm:text-2xl" aria-hidden={i >= marquee.length ? 'true' : undefined}>
+            <span class="transition-colors hover:text-neon">{m}</span>
+            <span class="text-neon/50">✦</span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>

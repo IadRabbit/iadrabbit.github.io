@@ -1,0 +1,414 @@
+---
+// Interactive terminal. CV content comes from src/data/cv.ts (imported in the client script);
+// writeups are fetched from Notion at build time and passed in via a data attribute.
+import { getWriteups, NOTION_URL } from '../data/notion';
+
+const writeups = await getWriteups();
+---
+
+<div id="term-wrap" class="relative" data-writeups={JSON.stringify(writeups)} data-notion={NOTION_URL}>
+  <div class="absolute -inset-1 rounded-2xl bg-gradient-to-br from-neon/40 via-cyan/20 to-violet/40 opacity-60 blur-xl"></div>
+  <div
+    id="term-win"
+    class="relative flex flex-col overflow-hidden rounded-2xl border border-line bg-ink-2/95 shadow-2xl backdrop-blur-xl"
+  >
+    <div class="flex items-center gap-2 border-b border-line bg-white/[0.02] px-4 py-3">
+      <button id="term-clear-btn" aria-label="Clear terminal" class="h-3 w-3 rounded-full bg-[#ff5f57] transition hover:brightness-125"></button>
+      <button id="term-min-btn" aria-label="Restore terminal size" class="h-3 w-3 rounded-full bg-[#febc2e] transition hover:brightness-125"></button>
+      <button id="term-max-btn" aria-label="Maximize terminal" class="h-3 w-3 rounded-full bg-[#28c840] transition hover:brightness-125"></button>
+      <span class="ml-3 font-mono text-xs text-fog">fede@iadrabbit: ~</span>
+      <span class="ml-auto hidden font-mono text-[10px] text-fog/70 sm:inline">try <span class="text-neon">help</span> · <span class="text-pink">pwn</span></span>
+    </div>
+
+    <div
+      id="term"
+      class="h-[410px] cursor-text overflow-y-auto overscroll-contain p-5 font-mono text-[13px] leading-relaxed text-slate-300 sm:text-sm"
+      role="log"
+      aria-live="polite"
+    >
+      <div id="term-out" class="whitespace-pre-wrap break-words"></div>
+      <label class="flex items-center gap-2" id="term-line">
+        <span class="shrink-0"><span class="text-neon">➜</span> <span class="text-cyan">~</span></span>
+        <span class="relative min-w-0 flex-1">
+          <input
+            id="term-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Terminal input"
+            class="w-full bg-transparent text-white caret-neon outline-none"
+          />
+        </span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { profile, experience, skillGroups, projects, education, languages, hobbies } from '../data/cv';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  const term = document.getElementById('term')!;
+  const out = document.getElementById('term-out')!;
+  const input = document.getElementById('term-input') as HTMLInputElement;
+  const line = document.getElementById('term-line')!;
+  const win = document.getElementById('term-win')!;
+
+  /* ---------- helpers ---------- */
+  const esc = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const c = (cls: string, s: string) => `<span class="${cls}">${s}</span>`;
+  const neon = (s: string) => c('text-neon', s);
+  const cyan = (s: string) => c('text-cyan', s);
+  const violet = (s: string) => c('text-violet', s);
+  const pink = (s: string) => c('text-pink', s);
+  const white = (s: string) => c('text-white', s);
+  const dim = (s: string) => c('text-fog', s);
+  const link = (href: string, label: string) =>
+    `<a href="${href}" target="_blank" rel="noopener" class="text-cyan underline decoration-cyan/40 underline-offset-2 hover:text-neon">${label}</a>`;
+  const h = (s: string) => `${neon('##')} ${white(s)}`;
+  const PROMPT = `${neon('➜')} ${cyan('~')} `;
+
+  const scrollBottom = () => (term.scrollTop = term.scrollHeight);
+  const print = (html = '') => {
+    const div = document.createElement('div');
+    div.innerHTML = html || '&nbsp;';
+    out.appendChild(div);
+    scrollBottom();
+  };
+  const printLines = async (lines: string[], delay = 0) => {
+    for (const l of lines) {
+      print(l);
+      if (delay && !reduce) await sleep(delay);
+    }
+  };
+
+  type Writeup = { section: string; group?: string; title: string; description?: string; href: string };
+  const wrapEl = document.getElementById('term-wrap')!;
+  const writeups: Writeup[] = JSON.parse(wrapEl.dataset.writeups || '[]');
+  const notionUrl = wrapEl.dataset.notion!;
+
+  /* ---------- content blocks ---------- */
+  const blocks = {
+    whoami: () => [
+      `${white(`${profile.firstName} ${profile.lastName} ${profile.middleName}`)} — ${profile.role}`,
+      dim(`📍 ${profile.location} · handle: ${profile.handle}`),
+    ],
+    about: () => [h('about'), profile.about, '', `${dim('specializations:')} ${profile.specializations.map(cyan).join(dim(', '))}`, `${dim('personality:')}     ${profile.traits.map((t) => violet('#' + t.toLowerCase().replace(' ', '_'))).join(' ')}`, `${dim('off-keyboard:')}    ${hobbies.join(dim(' / '))}`, '', `${violet('⚑')} proud member & organizer of ${link('https://meethack.it/', 'Meethack')} ${dim('— Turin hackerspace')}`],
+    skills: () => [
+      h('skills'),
+      ...skillGroups.flatMap((g) => [`${violet(g.title.padEnd(13))} ${g.items.join(dim(' · '))}`]),
+    ],
+    experience: () => [
+      h('experience'),
+      ...experience.flatMap((j) => [
+        '',
+        `${white(j.company)} ${dim('—')} ${cyan(j.role)} ${dim(`[${j.period}]`)}${j.current ? ' ' + neon('● current') : ''}`,
+        ...j.points.map((p) => `  ${neon('▹')} ${p}`),
+        `  ${dim(j.tags.map((t) => '#' + t.replace(/\s+/g, '_')).join(' '))}`,
+      ]),
+    ],
+    projects: () => [
+      h('projects & wins'),
+      ...projects
+        .filter((p) => p.kind !== 'Certification')
+        .map((p) => `${pink('◆')} ${p.href ? link(p.href, p.title) : white(p.title)} ${dim(`(${p.kind.toLowerCase()})`)} — ${p.text}`),
+    ],
+    certs: () => [
+      h('certifications'),
+      ...projects.filter((p) => p.kind === 'Certification').map((p) => `${neon('✔')} ${p.href ? link(p.href, p.title) : p.title} — ${p.text}`),
+    ],
+    education: () => [
+      h('education'),
+      ...education.flatMap((e) => [
+        `${white(e.title)} @ ${cyan(e.school)} ${dim(`[${e.period}]`)}`,
+        ...e.points.map((p) => `  ${neon('▹')} ${p}`),
+      ]),
+    ],
+    languages: () => [
+      h('languages'),
+      ...languages.map((l) => {
+        const n = Math.round(l.pct / 10);
+        return `${l.name.padEnd(9)} ${neon('█'.repeat(n))}${dim('░'.repeat(10 - n))} ${cyan(l.level)}`;
+      }),
+    ],
+    writeups: () => [
+      h('writeups (from notion)'),
+      ...[...new Set(writeups.map((w) => w.section))].flatMap((s) => [
+        '',
+        violet(s),
+        ...writeups
+          .filter((w) => w.section === s)
+          .map((w) => `  ${pink('◆')} ${link(w.href, esc(w.title))}${w.group ? ' ' + dim(`[${esc(w.group)}]`) : ''}`),
+      ]),
+      '',
+      `${dim('full notebook:')} ${link(notionUrl, notionUrl.replace('https://', ''))}`,
+    ],
+    contact: () => [
+      h('contact'),
+      `${dim('email   ')} ${link(`mailto:${profile.email}`, profile.email)}`,
+      `${dim('github  ')} ${link(profile.github, profile.github.replace('https://', ''))}`,
+      `${dim('linkedin')} ${link(profile.linkedin, 'linkedin.com/in/federico-zota')}`,
+      `${dim('resume  ')} ${link(profile.cv, 'federico_zota_cv.pdf')}`,
+      `${dim('gpg     ')} ${link(profile.gpg.url, '.well-known/docs_key_pub.gpg')} ${dim(profile.gpg.fingerprint)}`,
+    ],
+  };
+
+  /* ---------- commands ---------- */
+  type Cmd = { desc: string; run: (args: string[]) => void | Promise<void>; hidden?: boolean };
+  const files: Record<string, keyof typeof blocks> = {
+    'about.txt': 'about',
+    'skills.yml': 'skills',
+    'experience.log': 'experience',
+    'projects.md': 'projects',
+    'certs.pem': 'certs',
+    'writeups.md': 'writeups',
+    'education.log': 'education',
+    'languages.cfg': 'languages',
+    'contact.vcf': 'contact',
+  };
+  const history: string[] = [];
+
+  const commands: Record<string, Cmd> = {
+    help: {
+      desc: 'show this help',
+      run: () => {
+        printLines([
+          h('available commands'),
+          ...Object.entries(commands)
+            .filter(([, v]) => !v.hidden)
+            .map(([k, v]) => `  ${(k === 'pwn' ? pink : neon)(k.padEnd(11))} ${dim(v.desc)}`),
+          '',
+          dim('tips: ↑/↓ history · Tab autocomplete · Ctrl+L clear'),
+        ]);
+      },
+    },
+    whoami: { desc: 'who is this guy?', run: () => void printLines(blocks.whoami()) },
+    about: { desc: 'a few words about me', run: () => void printLines(blocks.about()) },
+    skills: { desc: 'tech stack & tools', run: () => void printLines(blocks.skills()) },
+    experience: { desc: 'work history', run: () => printLines(blocks.experience(), 25) },
+    projects: { desc: 'projects, CTFs & community', run: () => void printLines(blocks.projects()) },
+    writeups: { desc: 'CTF writeups, research & cheatsheets', run: () => void printLines(blocks.writeups()) },
+    certs: { desc: 'certifications', run: () => void printLines(blocks.certs()) },
+    education: { desc: 'academic background', run: () => void printLines(blocks.education()) },
+    languages: { desc: 'spoken languages', run: () => void printLines(blocks.languages()) },
+    contact: { desc: 'how to reach me', run: () => void printLines(blocks.contact()) },
+    gpg: {
+      desc: 'my public GPG key',
+      run: () =>
+        printLines([
+          h('gpg public key'),
+          `${dim('key        ')} ${link(profile.gpg.url, location.origin + profile.gpg.url)}`,
+          `${dim('fingerprint')} ${white(profile.gpg.fingerprint)}`,
+          `${dim('uid        ')} IadRabbit &lt;${esc(profile.email)}&gt;`,
+          '',
+          dim('import it with:'),
+          `  ${neon('$')} curl -s ${esc(location.origin + profile.gpg.url)} | gpg --import`,
+        ]),
+    },
+    cv: {
+      desc: 'open my resume (PDF)',
+      run: () => {
+        print(`${neon('[+]')} opening ${link(profile.cv, 'federico_zota_cv.pdf')} ...`);
+        window.open(profile.cv, '_blank', 'noopener');
+      },
+    },
+    pwn: {
+      desc: 'exploit the target & dump EVERYTHING',
+      run: async () => {
+        const steps = [
+          `${cyan('[*]')} target: ${white('fede@iadrabbit')}`,
+          `${cyan('[*]')} scanning ports... ${neon('22/ssh 80/http 1337/brain')} open`,
+          `${cyan('[*]')} fuzzing curiosity buffer...`,
+          `${pink('[!]')} overflow found in ${white('passion_for_security()')}`,
+          `${cyan('[*]')} sending payload ${dim('0xdeadbeef')}...`,
+          `${neon('[+]')} shell obtained. escalating privileges...`,
+          `${neon('[+]')} ${white('uid=0(root)')} — dumping full profile:\n`,
+        ];
+        for (const s of steps) {
+          print(s);
+          if (!reduce) await sleep(260);
+        }
+        const all = [
+          ...blocks.whoami(), '',
+          ...blocks.about(), '',
+          ...blocks.experience(), '',
+          ...blocks.skills(), '',
+          ...blocks.projects(), '',
+          ...blocks.certs(), '',
+          ...blocks.writeups(), '',
+          ...blocks.education(), '',
+          ...blocks.languages(), '',
+          ...blocks.contact(), '',
+          `${neon('[✓] pwned.')} ${dim("now you know everything — let's talk:")} ${link(`mailto:${profile.email}`, profile.email)}`,
+        ];
+        await printLines(all, 12);
+      },
+    },
+    ls: {
+      desc: 'list files',
+      run: () => print(Object.keys(files).map((f) => (f.endsWith('.pem') ? pink(f) : cyan(f))).join('  ')),
+    },
+    cat: {
+      desc: 'read a file (e.g. cat about.txt)',
+      run: (args) => {
+        if (!args[0]) return print(`cat: missing file operand. try ${neon('ls')}`);
+        const key = files[args[0]];
+        if (!key) return print(`cat: ${esc(args[0])}: No such file or directory`);
+        void printLines(blocks[key]());
+      },
+    },
+    history: {
+      desc: 'previously typed commands',
+      run: () => printLines(history.map((cmd, i) => `${dim(String(i + 1).padStart(3))}  ${esc(cmd)}`)),
+    },
+    clear: { desc: 'clear the screen', run: () => void (out.innerHTML = '') },
+    // easter eggs
+    sudo: {
+      desc: '',
+      hidden: true,
+      run: (args) =>
+        args.join(' ') === 'hire --me'
+          ? print(`${neon('[✓] access granted.')} ${dim('send the offer to')} ${link(`mailto:${profile.email}`, profile.email)}`)
+          : print(`${pink('fede is not in the sudoers file.')} This incident will be reported. 🐇`),
+    },
+    echo: { desc: '', hidden: true, run: (args) => print(esc(args.join(' '))) },
+    date: { desc: '', hidden: true, run: () => print(new Date().toString()) },
+    pwd: { desc: '', hidden: true, run: () => print("/home/fede/inside-the-iadrabbit's-hole") },
+    exit: { desc: '', hidden: true, run: () => print(`there is no exit from the rabbit hole 🐇 ${dim('(try help)')}`) },
+    rm: { desc: '', hidden: true, run: () => print(`${pink('nice try.')} filesystem is read-only 😏`) },
+  };
+
+  const run = async (raw: string) => {
+    const cmdline = raw.trim();
+    print(`${PROMPT}${white(esc(raw))}`);
+    if (!cmdline) return;
+    history.push(cmdline);
+    const [name, ...args] = cmdline.split(/\s+/);
+    const cmd = commands[name.toLowerCase()];
+    if (!cmd) {
+      print(`${pink('command not found:')} ${esc(name)}. type ${neon('help')} to see what I can do.`);
+      return;
+    }
+    await cmd.run(args);
+    print('');
+  };
+
+  /* ---------- input handling ---------- */
+  let busy = false;
+  let hIdx = 0;
+  const setBusy = (b: boolean) => {
+    busy = b;
+    line.style.visibility = b ? 'hidden' : '';
+  };
+
+  input.addEventListener('keydown', async (e) => {
+    if (busy) return e.preventDefault();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const v = input.value;
+      input.value = '';
+      setBusy(true);
+      await run(v);
+      setBusy(false);
+      hIdx = history.length;
+      input.focus({ preventScroll: true });
+      scrollBottom();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!history.length) return;
+      hIdx = Math.max(0, hIdx - 1);
+      input.value = history[hIdx] ?? '';
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      hIdx = Math.min(history.length, hIdx + 1);
+      input.value = history[hIdx] ?? '';
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const v = input.value;
+      const parts = v.split(/\s+/);
+      if (parts.length === 1) {
+        const m = Object.keys(commands).filter((k) => !commands[k].hidden && k.startsWith(v.toLowerCase()));
+        if (m.length === 1) input.value = m[0] + ' ';
+        else if (m.length > 1) {
+          print(`${PROMPT}${white(esc(v))}`);
+          print(m.map(neon).join('  '));
+        }
+      } else if (parts[0] === 'cat') {
+        const m = Object.keys(files).filter((f) => f.startsWith(parts[1] ?? ''));
+        if (m.length === 1) input.value = `cat ${m[0]}`;
+        else if (m.length > 1) print(m.map(cyan).join('  '));
+      }
+    } else if (e.key === 'l' && e.ctrlKey) {
+      e.preventDefault();
+      out.innerHTML = '';
+    }
+  });
+
+  // click anywhere in the terminal focuses the prompt (unless selecting text / clicking a link)
+  term.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) return;
+    if (window.getSelection()?.toString()) return;
+    input.focus({ preventScroll: true });
+  });
+
+  /* ---------- window buttons ---------- */
+  const termBox = term;
+  const wrap = document.getElementById('term-wrap')!;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'fixed inset-0 z-[69] bg-ink/80 backdrop-blur-sm';
+  backdrop.addEventListener('click', () => setMax(false));
+  const setMax = (max: boolean) => {
+    // move the window to <body> while maximized so it escapes <main>'s stacking context
+    if (max) {
+      document.body.append(backdrop, win);
+    } else {
+      backdrop.remove();
+      wrap.appendChild(win);
+    }
+    win.classList.toggle('!fixed', max);
+    win.classList.toggle('!inset-4', max);
+    win.classList.toggle('sm:!inset-10', max);
+    win.classList.toggle('!z-[70]', max);
+    termBox.classList.toggle('!h-auto', max);
+    termBox.classList.toggle('flex-1', max);
+    document.body.style.overflow = max ? 'hidden' : '';
+    input.focus({ preventScroll: true });
+    scrollBottom();
+  };
+  document.getElementById('term-max-btn')!.addEventListener('click', () => setMax(!win.classList.contains('!fixed')));
+  document.getElementById('term-min-btn')!.addEventListener('click', () => setMax(false));
+  document.getElementById('term-clear-btn')!.addEventListener('click', () => {
+    out.innerHTML = '';
+    input.focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && win.classList.contains('!fixed')) setMax(false);
+  });
+
+  /* ---------- intro: show `whoami`, then type "help" on the prompt and wait for Enter ---------- */
+  (async () => {
+    const hint = 'help';
+    print(`${PROMPT}${white('whoami')}`);
+    printLines(blocks.whoami());
+    print('');
+    if (reduce) {
+      input.value = hint;
+      return;
+    }
+    // stop the animation as soon as the visitor interacts with the prompt
+    let touched = false;
+    const stop = () => (touched = true);
+    input.addEventListener('keydown', stop, { once: true });
+    input.addEventListener('input', stop, { once: true });
+    await sleep(900);
+    for (let i = 1; i <= hint.length; i++) {
+      if (touched || input.value !== hint.slice(0, i - 1)) return;
+      input.value = hint.slice(0, i);
+      await sleep(90 + Math.random() * 70);
+    }
+  })();
+</script>
