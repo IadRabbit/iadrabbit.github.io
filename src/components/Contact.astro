@@ -34,11 +34,13 @@ const year = new Date().getFullYear();
       </button>
     </div>
 
-    <div data-reveal class="mt-14 flex justify-center gap-4">
+    <div data-reveal class="mt-14 flex flex-wrap justify-center gap-4">
       {
         [
           { label: 'GitHub', href: profile.github },
           { label: 'LinkedIn', href: profile.linkedin },
+          { label: 'Telegram', href: profile.telegram.url },
+          { label: 'Signal', href: profile.signal.url },
           { label: 'Resume', href: profile.cv },
         ].map((l) => (
           <a

@@ -8,6 +8,11 @@ export const profile = {
   email: 'fedzotwork@gmail.com',
   github: 'https://github.com/iadrabbit',
   linkedin: 'https://www.linkedin.com/in/federico-zota-0268bb215/',
+  telegram: { handle: 'iadrabbit', url: 'https://t.me/iadrabbit' },
+  signal: {
+    username: 'iadrabbit.88',
+    url: 'https://signal.me/#eu/whQQwFECBiHawFjzWiHz_xlV14WGgCVVlphLt4AqzCGr0k3gMc5JdIAp9M_-W4_m',
+  },
   cv: '/cv/federico_zota_cv.pdf',
   gpg: {
     url: '/.well-known/docs_key_pub.gpg',
