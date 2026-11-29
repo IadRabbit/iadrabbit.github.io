@@ -222,6 +222,30 @@
   filter: none;
 }
 
+/* Tooltip for the social icons under the name */
+.social-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 4px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: var(--color-ink);
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #fff;
+  box-shadow: 0 0 0 1px var(--color-line);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, translate 0.2s;
+}
+.social:hover .social-tip,
+.social:focus-visible .social-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+
 /* Nothing-OS style dot matrix: round, separated dots */
 .font-dot {
   font-variation-settings: 'ROND' 100;

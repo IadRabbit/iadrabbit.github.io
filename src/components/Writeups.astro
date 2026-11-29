@@ -72,10 +72,24 @@ const cta = { notion: 'read on notion ↗', github: 'view on github ↗', blog: 
     }
   </div>
 
-  <div data-reveal class="mt-10 text-center">
-    <a href={NOTION_URL} target="_blank" rel="noopener" class="btn btn-ghost">
-      open the full notebook
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+  <!-- pointer to the Notion page: writeups plus notes on engineering reads worth sharing -->
+  <div data-reveal class="card mt-12 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-7">
+    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-white/[0.03] font-mono text-lg text-white">
+      N
+    </span>
+    <div class="flex-1">
+      <p class="text-white">There's more on my Notion page.</p>
+      <p class="mt-1 text-sm leading-relaxed text-slate-400">
+        Besides writeups, it's where I keep notes on engineering reads worth passing on
+      </p>
+    </div>
+    <a
+      href={NOTION_URL}
+      target="_blank"
+      rel="noopener"
+      class="shrink-0 font-mono text-sm text-fog transition-colors hover:text-neon"
+    >
+      iadrabbit.notion.site ↗
     </a>
   </div>
 </section>

@@ -46,11 +46,11 @@ const icons: Record<string, string> = {
 
   <!-- infinite marquee -->
   <div class="relative mt-20 -rotate-2 border-y border-line bg-ink-2/80 py-5 backdrop-blur [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]">
-    <div class="animate-marquee flex w-max gap-10 hover:[animation-play-state:paused]">
+    <div class="animate-marquee flex w-max gap-10">
       {
         [...marquee, ...marquee].map((m, i) => (
           <span class="flex items-center gap-10 font-mono text-lg whitespace-nowrap text-fog sm:text-2xl" aria-hidden={i >= marquee.length ? 'true' : undefined}>
-            <span class="transition-colors hover:text-neon">{m}</span>
+            <span>{m}</span>
             <span class="text-neon/50">✦</span>
           </span>
         ))
